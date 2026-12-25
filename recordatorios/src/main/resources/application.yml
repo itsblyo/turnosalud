@@ -1,0 +1,40 @@
+server:
+  port: 8082
+  shutdown: graceful
+spring:
+  application:
+    name: recordatorios
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/recordatorios
+    username: ${DB_USUARIO:turnosalud}
+    password: ${DB_CLAVE:}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  mail:
+    host: ${CORREO_HOST:localhost}
+    port: ${CORREO_PORT:1025}
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
+  security:
+    oauth2:
+      client:
+        registration:
+          pacientes:
+            client-id: recordatorios
+            client-secret: ${SECRETO_RECORDATORIOS}
+            authorization-grant-type: client_credentials
+        provider:
+          pacientes:
+            token-uri: ${TOKENS:http://localhost:9181/realms/turnosalud/protocol/openid-connect/token}
+turnosalud:
+  pacientes: ${PACIENTES_URL:http://localhost:8081}
+  remitente: citas@turnosalud.test
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

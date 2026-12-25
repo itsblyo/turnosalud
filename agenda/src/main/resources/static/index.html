@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TurnoSalud</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="panel.css">
+</head>
+<body>
+  <header>
+    <svg viewBox="0 0 32 32" width="34" height="34" aria-hidden="true"><path d="M16 28C7 21 3 16 3 10.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 2.5C29 16 25 21 16 28Z" fill="#0b6bcb"/><path d="M16 11v10M11 16h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>
+    <span class="marca">TurnoSalud</span>
+    <span id="persona"></span>
+    <button id="salir" type="button" hidden>Salir</button>
+  </header>
+
+  <main id="portada" hidden>
+    <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 28C7 21 3 16 3 10.5A6.5 6.5 0 0 1 16 8a6.5 6.5 0 0 1 13 2.5C29 16 25 21 16 28Z" fill="currentColor"/><path d="M16 11v10M11 16h10" stroke="#0a3f78" stroke-width="3" stroke-linecap="round"/></svg>
+    <h1>Tu cita médica, sin colas</h1>
+    <p>Elige al médico, mira sus horas libres y reserva.</p>
+    <button id="entrar" class="fuerte" type="button">Iniciar sesión</button>
+  </main>
+
+  <main id="reserva" hidden>
+    <div class="elegir">
+      <h1 id="saludo"></h1>
+      <section aria-labelledby="t-medico"><h2 id="t-medico">Médico</h2><div id="medicos" class="medicos"></div></section>
+      <section aria-labelledby="t-dia"><h2 id="t-dia">Día</h2><div id="dias" class="dias"></div></section>
+      <section aria-labelledby="t-hora"><h2 id="t-hora">Hora</h2><div id="horas" class="horas"></div></section>
+    </div>
+    <aside>
+      <div id="resumen"></div>
+      <h2>Mis citas</h2>
+      <ul id="citas"></ul>
+    </aside>
+  </main>
+  <script src="panel.js"></script>
+</body>
+</html>

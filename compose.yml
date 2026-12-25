@@ -1,0 +1,85 @@
+name: turnosalud
+
+x-servicio: &servicio
+  restart: on-failure
+  mem_limit: 512m
+  depends_on:
+    postgres: { condition: service_healthy }
+    redis: { condition: service_started }
+
+x-entorno: &entorno
+  DB_HOST: postgres
+  DB_CLAVE: ${DB_CLAVE:?Copia .env.example como .env}
+  REDIS_HOST: redis
+  # El emisor es la dirección pública; las llaves se piden por la red interna
+  EMISOR: http://localhost:9181/realms/turnosalud
+  LLAVES: http://keycloak:8080/realms/turnosalud/protocol/openid-connect/certs
+
+services:
+  agenda:
+    <<: *servicio
+    build: { context: ., args: { SERVICIO: agenda } }
+    ports: ["127.0.0.1:9180:8080"]
+    environment: *entorno
+
+  pacientes:
+    <<: *servicio
+    build: { context: ., args: { SERVICIO: pacientes } }
+    ports: ["127.0.0.1:9182:8080"]
+    environment:
+      <<: *entorno
+      CLAVE_CIFRADO: ${CLAVE_CIFRADO:?Copia .env.example como .env}
+
+  recordatorios:
+    <<: *servicio
+    build: { context: ., args: { SERVICIO: recordatorios } }
+    environment:
+      <<: *entorno
+      SECRETO_RECORDATORIOS: ${SECRETO_RECORDATORIOS:?Copia .env.example como .env}
+      TOKENS: http://keycloak:8080/realms/turnosalud/protocol/openid-connect/token
+      PACIENTES_URL: http://pacientes:8080
+      CORREO_HOST: correo
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.3
+    command: start-dev --import-realm
+    ports: ["127.0.0.1:9181:8080"]
+    environment:
+      KC_HOSTNAME: http://localhost:9181
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_CLAVE:?Copia .env.example como .env}
+      SECRETO_RECORDATORIOS: ${SECRETO_RECORDATORIOS}
+      DEMO_CLAVE: ${DEMO_CLAVE:?Copia .env.example como .env}
+    volumes: ["./infra/keycloak:/opt/keycloak/data/import:ro"]
+    healthcheck: # la imagen no trae curl
+      test: [CMD, bash, -c, "exec 3<>/dev/tcp/127.0.0.1/8080"]
+      interval: 3s
+      start_period: 60s
+      retries: 20
+
+  correo: # Atrapa los correos: ninguno sale a internet
+    image: axllent/mailpit:v1.27
+    ports: ["127.0.0.1:9190:8025"]
+
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: turnosalud
+      POSTGRES_PASSWORD: ${DB_CLAVE}
+    volumes:
+      - ./infra/postgres/bases.sql:/docker-entrypoint-initdb.d/bases.sql:ro
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U turnosalud -d recordatorios -h 127.0.0.1"]
+      interval: 3s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: ["flujo:/data"]
+
+volumes:
+  datos:
+  flujo:

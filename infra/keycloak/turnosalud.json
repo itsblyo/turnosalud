@@ -1,0 +1,42 @@
+{
+  "realm": "turnosalud",
+  "enabled": true,
+  "displayName": "TurnoSalud",
+  "internationalizationEnabled": true,
+  "supportedLocales": ["es"],
+  "defaultLocale": "es",
+  "sslRequired": "none",
+  "accessTokenLifespan": 600,
+  "roles": { "realm": [{ "name": "leer-contactos", "description": "Leer el correo de un paciente para avisarle" }] },
+  "clients": [
+    {
+      "clientId": "web",
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "redirectUris": ["http://localhost:9180/"],
+      "webOrigins": ["http://localhost:9180"],
+      "attributes": { "pkce.code.challenge.method": "S256", "post.logout.redirect.uris": "http://localhost:9180/" },
+      "directAccessGrantsEnabled": true
+    },
+    {
+      "clientId": "recordatorios",
+      "secret": "${SECRETO_RECORDATORIOS}",
+      "standardFlowEnabled": false,
+      "serviceAccountsEnabled": true
+    }
+  ],
+  "users": [
+    {
+      "username": "ana", "enabled": true, "email": "ana@ejemplo.test", "emailVerified": true, "firstName": "Ana", "lastName": "Ejemplo",
+      "credentials": [{ "type": "password", "value": "${DEMO_CLAVE}", "temporary": false }]
+    },
+    {
+      "username": "luis", "enabled": true, "email": "luis@ejemplo.test", "emailVerified": true, "firstName": "Luis", "lastName": "Ejemplo",
+      "credentials": [{ "type": "password", "value": "${DEMO_CLAVE}", "temporary": false }]
+    },
+    {
+      "username": "service-account-recordatorios", "enabled": true, "serviceAccountClientId": "recordatorios",
+      "realmRoles": ["leer-contactos"]
+    }
+  ]
+}

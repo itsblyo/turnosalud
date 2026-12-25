@@ -1,0 +1,28 @@
+server:
+  port: 8080
+  shutdown: graceful
+spring:
+  application:
+    name: agenda
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/agenda
+    username: ${DB_USUARIO:turnosalud}
+    password: ${DB_CLAVE:}
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${EMISOR:http://localhost:9181/realms/turnosalud}
+          jwk-set-uri: ${LLAVES:http://localhost:9181/realms/turnosalud/protocol/openid-connect/certs}
+  mvc:
+    problemdetails:
+      enabled: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health

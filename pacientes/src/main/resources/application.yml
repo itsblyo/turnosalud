@@ -1,0 +1,27 @@
+server:
+  port: 8081
+  shutdown: graceful
+spring:
+  application:
+    name: pacientes
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/pacientes
+    username: ${DB_USUARIO:turnosalud}
+    password: ${DB_CLAVE:}
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: ${EMISOR:http://localhost:9181/realms/turnosalud}
+          jwk-set-uri: ${LLAVES:http://localhost:9181/realms/turnosalud/protocol/openid-connect/certs}
+  mvc:
+    problemdetails:
+      enabled: true
+turnosalud:
+  # 32 bytes en Base64: openssl rand -base64 32
+  clave-cifrado: ${CLAVE_CIFRADO}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
